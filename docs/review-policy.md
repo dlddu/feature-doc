@@ -14,10 +14,12 @@
 | 워크플로 | `.github/workflows/data-format-review.yml` — `pull_request_target`, **base 커밋을 체크아웃**해 base 쪽 판정기로 돌고, PR 커밋은 fetch 해 `git diff` 의 입력(데이터)으로만 쓴다. PR 코드는 실행하지 않는다 |
 | 게이트 | 기본 브랜치 ruleset `default`(id 23666120)의 required status check — `ci-gate`(integration 15368) · `review/manual-approval`(integration 미고정). `review/` 계열 required context 는 이것 하나다. 확인: `gh api "repos/dlddu/feature-doc/rules/branches/main" --jq '.[] \| select(.type=="required_status_checks") \| .parameters.required_status_checks[] \| "\(.context) integration=\(.integration_id // "any")"'` → `review/manual-approval integration=any` 가 있어야 한다 |
 | 사람 승인 | 수동 status. 승인할 수 있는 사람: 저장소 소유자(`dlddu`). PR 을 검토한 뒤 head 커밋에 붙인다: `gh api -X POST "repos/dlddu/feature-doc/statuses/<head sha>" -f state=success -f context=review/manual-approval -f description="수동 승인 — <승인자>" -f target_url=<PR URL>`. 사람의 지시로 도는 승인 전용 도구: reconciler `reconciler-manual-approval` 스킬(사람 세션 전용) → homelab-k3s-mcp `github_commit_status_create` — 붙일 수 있는 context 는 서버 env `GITHUB_COMMIT_STATUS_CONTEXT_PREFIXES` = `review/` 로 제한되고(`dlddu/homelab-k3s-mcp` `k8s/deployment.yaml`), 이 레포에서 그 네임스페이스의 required check 는 `review/manual-approval` 하나다. ruleset bypass · 관리자 머지 · required check 해제는 승인 경로가 아니다. 승인 뒤 새 푸시로 head 가 바뀌면 승인은 무효가 되고 판정기가 다시 판정한다 |
-| 마지막 재검토 | 2026-09-29 |
-| 다음 재검토 | 2026-12-28 |
+| 마지막 재검토 | 2026-12-29 |
+| 다음 재검토 | 2027-03-29 |
 
 재검토 때는 날짜만 옮기지 않는다: 아래 `surface` 블록이 여전히 위험을 다 담는지(ERE 가 모르는 새 저장 기술·새 디렉터리가 없는지), ruleset 의 bypass 목록이 비어 있는지(admin 권한 필요)를 사람이 보고 결과를 이 절에 한 줄로 남긴다.
+
+- 2026-12-29 재검토 결과: surface 46건이 전부 D1 37건·의도적 제외 9건(deploy/k8s 5·backend/src 3·Cargo.toml 1)에 덮여 새는 표면 0 · 앵커 9경로 전부 present · 케이스 4(D1·D6·D7·D8)가 판정기 라벨과 같음 · 제외 6행 재개 조건 전부 거짓 · 2026-09-29 이후 추가 파일 27건 중 저장 모양 변경 0건(신규 디렉터리 2 — `docs/data-model`·`frontend/public` — 는 surface scope 밖 · `backend/src/{grant_cache,push,telemetry}.rs` 는 D1 덮임 테이블만 쓰거나 in-memory·HTTP 뿐) · ruleset 23666120 bypass 목록 비어 있음(bypass_actors 0건·current_user_can_bypass=never)
 
 ## 수동 승인 케이스
 
